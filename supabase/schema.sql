@@ -23,6 +23,10 @@ create table if not exists quickwrite_notes (
   updated_at timestamptz not null default now()
 );
 
+-- Archive: null = active, timestamp = archived at that moment.
+-- Separate `alter` so it also applies to tables created before this column existed.
+alter table quickwrite_notes add column if not exists archived_at timestamptz;
+
 create index if not exists quickwrite_notes_user_id_idx on quickwrite_notes (user_id);
 create index if not exists quickwrite_notes_user_id_category_idx on quickwrite_notes (user_id, category_id);
 

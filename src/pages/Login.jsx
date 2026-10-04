@@ -33,7 +33,7 @@ export default function Login() {
     <div className="mx-auto flex min-h-screen w-full max-w-[420px] flex-col justify-center px-6 py-10 bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
       <div className="mb-8 text-center">
         <h1 className="text-2xl font-semibold tracking-tight">QuickWrite</h1>
-        <p className="mt-1 text-sm text-neutral-500">Masuk buat lanjut nulis catatan kamu.</p>
+        <p className="mt-1 text-sm text-neutral-500">Sign in to continue writing your notes.</p>
       </div>
 
       <form className="space-y-4" onSubmit={handleSubmit}>
@@ -50,7 +50,7 @@ export default function Login() {
         </label>
 
         <label className="block">
-          <span className="text-sm text-neutral-600 dark:text-neutral-400">Kata sandi</span>
+          <span className="text-sm text-neutral-600 dark:text-neutral-400">Password</span>
           <input
             type="password"
             required
@@ -68,14 +68,14 @@ export default function Login() {
           disabled={submitting}
           className="w-full rounded-full bg-indigo-500 px-6 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-400 disabled:opacity-50"
         >
-          {submitting ? 'Memproses...' : 'Masuk'}
+          {submitting ? 'Processing...' : 'Sign in'}
         </button>
       </form>
 
       <p className="mt-6 text-center text-sm text-neutral-500">
-        Belum punya akun?{' '}
+        Don't have an account?{' '}
         <Link to="/register" className="font-medium text-indigo-500 hover:underline">
-          Daftar
+          Sign up
         </Link>
       </p>
     </div>

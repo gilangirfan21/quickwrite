@@ -17,7 +17,7 @@ export default function App() {
   if (!initialized) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-white dark:bg-neutral-950">
-        <p className="text-sm text-neutral-500">Memuat...</p>
+        <p className="text-sm text-neutral-500">Loading...</p>
       </div>
     )
   }

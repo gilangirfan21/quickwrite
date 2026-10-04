@@ -34,7 +34,7 @@ export default function NoteModal({ open, onClose, onSubmit, initialData, catego
   async function handleSubmit(event) {
     event.preventDefault()
     if (!form.content.trim()) {
-      setError('Isi catatan gak boleh kosong.')
+      setError('Note content cannot be empty.')
       return
     }
     setSubmitting(true)
@@ -47,7 +47,7 @@ export default function NoteModal({ open, onClose, onSubmit, initialData, catego
       })
       onClose()
     } catch (err) {
-      setError(err.message ?? 'Gagal menyimpan.')
+      setError(err.message ?? 'Failed to save.')
     } finally {
       setSubmitting(false)
     }
@@ -59,13 +59,13 @@ export default function NoteModal({ open, onClose, onSubmit, initialData, catego
 
       <div className="relative z-10 flex max-h-[90vh] min-h-[560px] w-full max-w-[420px] flex-col overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-neutral-900">
         <h2 className="mb-4 text-lg font-semibold text-neutral-900 dark:text-white">
-          {initialData ? 'Edit catatan' : 'Catatan baru'}
+          {initialData ? 'Edit note' : 'New note'}
         </h2>
 
         <form className="flex flex-1 flex-col space-y-4" onSubmit={handleSubmit}>
           <label className="block shrink-0">
             <span className="text-sm text-neutral-600 dark:text-neutral-400">
-              Judul <span className="text-neutral-400">(opsional)</span>
+              Title <span className="text-neutral-400">(optional)</span>
             </span>
             <input
               type="text"
@@ -76,7 +76,7 @@ export default function NoteModal({ open, onClose, onSubmit, initialData, catego
           </label>
 
           <label className="flex flex-1 flex-col">
-            <span className="text-sm text-neutral-600 dark:text-neutral-400">Catatan</span>
+            <span className="text-sm text-neutral-600 dark:text-neutral-400">Note</span>
             <textarea
               required
               value={form.content}
@@ -86,14 +86,14 @@ export default function NoteModal({ open, onClose, onSubmit, initialData, catego
           </label>
 
           <label className="block">
-            <span className="text-sm text-neutral-600 dark:text-neutral-400">Kategori</span>
+            <span className="text-sm text-neutral-600 dark:text-neutral-400">Category</span>
             <div className="relative mt-1.5">
               <select
                 value={form.category_id}
                 onChange={(e) => update('category_id', e.target.value)}
                 className="w-full appearance-none rounded-lg border border-neutral-200 bg-white py-2.5 pl-4 pr-9 text-neutral-900 outline-none transition focus:border-indigo-500 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100"
               >
-                {categories.length === 0 && <option value="">Belum ada kategori</option>}
+                {categories.length === 0 && <option value="">No categories yet</option>}
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -124,14 +124,14 @@ export default function NoteModal({ open, onClose, onSubmit, initialData, catego
               onClick={onClose}
               className="flex-1 rounded-full border border-neutral-200 px-6 py-2.5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
             >
-              Batal
+              Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
               className="flex-1 rounded-full bg-indigo-500 px-6 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-400 disabled:opacity-50"
             >
-              {submitting ? 'Menyimpan...' : 'Simpan'}
+              {submitting ? 'Saving...' : 'Save'}
             </button>
           </div>
         </form>

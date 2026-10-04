@@ -28,7 +28,7 @@ export default function CategoryManagerModal({ open, onClose, categories, onAdd,
       setNewName('')
       setNewColor(PRESET_COLORS[0])
     } catch (err) {
-      setError(err.message ?? 'Gagal nambah kategori.')
+      setError(err.message ?? 'Failed to add category.')
     }
   }
 
@@ -45,17 +45,17 @@ export default function CategoryManagerModal({ open, onClose, categories, onAdd,
     try {
       await onRename(category.id, { name })
     } catch (err) {
-      setError(err.message ?? 'Gagal ganti nama.')
+      setError(err.message ?? 'Failed to rename category.')
     }
   }
 
   async function handleDelete(category) {
-    if (!window.confirm(`Hapus kategori "${category.name}"? Catatan yang pakai kategori ini jadi tanpa kategori.`)) return
+    if (!window.confirm(`Delete category "${category.name}"? Notes in this category will become uncategorized.`)) return
     setError(null)
     try {
       await onDelete(category.id)
     } catch (err) {
-      setError(err.message ?? 'Gagal hapus kategori.')
+      setError(err.message ?? 'Failed to delete category.')
     }
   }
 
@@ -64,12 +64,12 @@ export default function CategoryManagerModal({ open, onClose, categories, onAdd,
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
 
       <div className="relative z-10 max-h-[90vh] w-full max-w-[420px] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-neutral-900">
-        <h2 className="mb-4 text-lg font-semibold text-neutral-900 dark:text-white">Kelola kategori</h2>
+        <h2 className="mb-4 text-lg font-semibold text-neutral-900 dark:text-white">Manage categories</h2>
 
         <form className="mb-4 flex items-center gap-2" onSubmit={handleAdd}>
           <input
             type="text"
-            placeholder="Nama kategori baru"
+            placeholder="New category name"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             className="min-w-0 flex-1 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 outline-none transition focus:border-indigo-500 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100"
@@ -90,14 +90,14 @@ export default function CategoryManagerModal({ open, onClose, categories, onAdd,
             type="submit"
             className="shrink-0 rounded-lg bg-indigo-500 px-3 py-2 text-sm font-medium text-white transition hover:bg-indigo-400"
           >
-            Tambah
+            Add
           </button>
         </form>
 
         {error && <p className="mb-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
 
         {categories.length === 0 ? (
-          <p className="text-sm text-neutral-500">Belum ada kategori.</p>
+          <p className="text-sm text-neutral-500">No categories yet.</p>
         ) : (
           <ul className="space-y-2">
             {categories.map((category) => (
@@ -129,7 +129,7 @@ export default function CategoryManagerModal({ open, onClose, categories, onAdd,
                 <button
                   type="button"
                   onClick={() => startEdit(category)}
-                  aria-label="Ganti nama"
+                  aria-label="Rename"
                   className="shrink-0 text-neutral-400 transition hover:text-neutral-900 dark:hover:text-neutral-100"
                 >
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -139,7 +139,7 @@ export default function CategoryManagerModal({ open, onClose, categories, onAdd,
                 <button
                   type="button"
                   onClick={() => handleDelete(category)}
-                  aria-label="Hapus"
+                  aria-label="Delete"
                   className="shrink-0 text-neutral-400 transition hover:text-red-500"
                 >
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -156,7 +156,7 @@ export default function CategoryManagerModal({ open, onClose, categories, onAdd,
           onClick={onClose}
           className="mt-5 w-full rounded-full border border-neutral-200 px-6 py-2.5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
         >
-          Selesai
+          Done
         </button>
       </div>
     </div>

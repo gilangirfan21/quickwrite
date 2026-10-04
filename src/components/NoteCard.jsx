@@ -1,7 +1,9 @@
 import CategoryBadge from './CategoryBadge'
 import { formatDate } from '../lib/formatDate'
 
-export default function NoteCard({ note, onEdit, onDelete }) {
+export default function NoteCard({ note, onEdit, onToggleArchive, onDelete }) {
+  const archived = Boolean(note.archived_at)
+
   return (
     <article className="rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
       <div className="flex items-start justify-between gap-3">
@@ -27,8 +29,28 @@ export default function NoteCard({ note, onEdit, onDelete }) {
           </button>
           <button
             type="button"
+            onClick={onToggleArchive}
+            aria-label={archived ? 'Unarchive' : 'Archive'}
+            title={archived ? 'Unarchive' : 'Archive'}
+            className="text-neutral-400 transition hover:text-indigo-500"
+          >
+            {archived ? (
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 14 4 9l5-5" />
+                <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+              </svg>
+            ) : (
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="2" y="3" width="20" height="5" rx="1" />
+                <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" />
+                <path d="M10 12h4" />
+              </svg>
+            )}
+          </button>
+          <button
+            type="button"
             onClick={onDelete}
-            aria-label="Hapus"
+            aria-label="Delete"
             className="text-neutral-400 transition hover:text-red-500"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">

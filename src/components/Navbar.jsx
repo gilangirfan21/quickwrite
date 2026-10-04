@@ -43,7 +43,7 @@ export default function Navbar({ onManageCategories }) {
         <button
           type="button"
           onClick={toggle}
-          aria-label={isDark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
+          aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
           className="rounded-lg p-2 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
         >
           {isDark ? (
@@ -69,7 +69,7 @@ export default function Navbar({ onManageCategories }) {
           <button
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
-            aria-label="Menu akun"
+            aria-label="Account menu"
             className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-500 text-sm font-semibold text-white"
           >
             {initial}
@@ -92,7 +92,7 @@ export default function Navbar({ onManageCategories }) {
                   <path d="M20.59 13.41 11 3.83A2 2 0 0 0 9.59 3.24H4a1 1 0 0 0-1 1v5.59a2 2 0 0 0 .59 1.41l9.58 9.58a2 2 0 0 0 2.83 0l4.59-4.59a2 2 0 0 0 0-2.83Z" />
                   <circle cx="7.5" cy="7.5" r="1" fill="currentColor" stroke="none" />
                 </svg>
-                Kelola kategori
+                Manage categories
               </button>
               <a
                 href="https://gilangirfan21.github.io/superapp/#/"
@@ -116,7 +116,7 @@ export default function Navbar({ onManageCategories }) {
                   <path d="M16 17l5-5-5-5" />
                   <path d="M21 12H9" />
                 </svg>
-                Keluar
+                Sign out
               </button>
             </div>
           )}

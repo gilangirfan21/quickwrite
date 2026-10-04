@@ -38,12 +38,12 @@ export default function Register() {
     <div className="mx-auto flex min-h-screen w-full max-w-[420px] flex-col justify-center px-6 py-10 bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
       <div className="mb-8 text-center">
         <h1 className="text-2xl font-semibold tracking-tight">QuickWrite</h1>
-        <p className="mt-1 text-sm text-neutral-500">Buat akun buat mulai nulis catatan kamu.</p>
+        <p className="mt-1 text-sm text-neutral-500">Create an account to start writing notes.</p>
       </div>
 
       {confirmSent ? (
         <p className="text-center text-sm text-neutral-600 dark:text-neutral-300">
-          Cek email kamu untuk konfirmasi akun, lalu masuk.
+          Check your email to confirm your account, then sign in.
         </p>
       ) : (
         <form className="space-y-4" onSubmit={handleSubmit}>
@@ -60,7 +60,7 @@ export default function Register() {
           </label>
 
           <label className="block">
-            <span className="text-sm text-neutral-600 dark:text-neutral-400">Kata sandi</span>
+            <span className="text-sm text-neutral-600 dark:text-neutral-400">Password</span>
             <input
               type="password"
               required
@@ -79,15 +79,15 @@ export default function Register() {
             disabled={submitting}
             className="w-full rounded-full bg-indigo-500 px-6 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-400 disabled:opacity-50"
           >
-            {submitting ? 'Memproses...' : 'Daftar'}
+            {submitting ? 'Processing...' : 'Sign up'}
           </button>
         </form>
       )}
 
       <p className="mt-6 text-center text-sm text-neutral-500">
-        Sudah punya akun?{' '}
+        Already have an account?{' '}
         <Link to="/login" className="font-medium text-indigo-500 hover:underline">
-          Masuk
+          Sign in
         </Link>
       </p>
     </div>
