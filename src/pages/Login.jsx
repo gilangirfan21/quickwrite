@@ -36,28 +36,30 @@ export default function Login() {
         <p className="mt-1 text-sm text-neutral-500">Sign in to continue writing your notes.</p>
       </div>
 
-      <form className="space-y-4" onSubmit={handleSubmit}>
+      <form className="space-y-3.5" onSubmit={handleSubmit}>
         <label className="block">
-          <span className="text-sm text-neutral-600 dark:text-neutral-400">Email</span>
+          <span className="field-label">Email</span>
           <input
             type="email"
+            placeholder="you@example.com"
             required
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-neutral-200 bg-white px-4 py-2.5 text-neutral-900 outline-none transition focus:border-indigo-500 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-100"
+            className="input"
           />
         </label>
 
         <label className="block">
-          <span className="text-sm text-neutral-600 dark:text-neutral-400">Password</span>
+          <span className="field-label">Password</span>
           <input
             type="password"
+            placeholder="••••••••"
             required
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-neutral-200 bg-white px-4 py-2.5 text-neutral-900 outline-none transition focus:border-indigo-500 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-100"
+            className="input"
           />
         </label>
 
@@ -66,7 +68,7 @@ export default function Login() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-full bg-indigo-500 px-6 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-400 disabled:opacity-50"
+          className="btn-primary mt-2 w-full"
         >
           {submitting ? 'Processing...' : 'Sign in'}
         </button>

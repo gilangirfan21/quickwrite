@@ -5,7 +5,7 @@ export default function NoteCard({ note, onEdit, onToggleArchive, onDelete }) {
   const archived = Boolean(note.archived_at)
 
   return (
-    <article className="rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+    <article className="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">

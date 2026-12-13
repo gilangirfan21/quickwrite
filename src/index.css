@@ -12,6 +12,45 @@ body {
   @apply bg-white dark:bg-neutral-950;
 }
 
+@theme {
+  --animate-fade-in: fade-in 150ms ease-out;
+  --animate-pop-in: pop-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+}
+
+/* Shared form controls: compact, soft background, focus ring. */
+@layer components {
+  .field-label {
+    @apply mb-1.5 block text-xs font-medium text-neutral-600 dark:text-neutral-400;
+  }
+
+  .input {
+    @apply block w-full rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm text-neutral-900 shadow-xs outline-none transition
+      placeholder:text-neutral-400
+      hover:border-neutral-300
+      focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/15
+      dark:border-neutral-800 dark:bg-neutral-900/60 dark:text-neutral-100 dark:placeholder:text-neutral-500
+      dark:hover:border-neutral-700 dark:focus:border-indigo-400 dark:focus:bg-neutral-900 dark:focus:ring-indigo-400/20;
+  }
+
+  .btn-primary {
+    @apply inline-flex h-9 items-center justify-center rounded-md bg-indigo-500 px-4 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/25 disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex h-9 items-center justify-center rounded-md border border-neutral-200 bg-white px-4 text-sm font-medium text-neutral-700 shadow-xs transition hover:bg-neutral-50 dark:border-neutral-700 dark:bg-transparent dark:text-neutral-300 dark:hover:bg-neutral-800;
+  }
+}
+
 /* Thin, rounded scrollbar instead of the OS default. */
 * {
   scrollbar-width: thin;

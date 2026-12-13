@@ -63,7 +63,7 @@ export default function CategoryManagerModal({ open, onClose, categories, onAdd,
     <div className="fixed inset-0 z-30 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
 
-      <div className="relative z-10 max-h-[90vh] w-full max-w-[420px] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-neutral-900">
+      <div className="relative z-10 max-h-[90vh] w-full max-w-[420px] overflow-y-auto rounded-[10px] bg-white p-6 shadow-xl dark:bg-neutral-900">
         <h2 className="mb-4 text-lg font-semibold text-neutral-900 dark:text-white">Manage categories</h2>
 
         <form className="mb-4 flex items-center gap-2" onSubmit={handleAdd}>
@@ -72,7 +72,7 @@ export default function CategoryManagerModal({ open, onClose, categories, onAdd,
             placeholder="New category name"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            className="min-w-0 flex-1 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 outline-none transition focus:border-indigo-500 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100"
+            className="input min-w-0 flex-1"
           />
           <div className="flex shrink-0 items-center gap-1.5">
             {PRESET_COLORS.map((c) => (
@@ -88,7 +88,7 @@ export default function CategoryManagerModal({ open, onClose, categories, onAdd,
           </div>
           <button
             type="submit"
-            className="shrink-0 rounded-lg bg-indigo-500 px-3 py-2 text-sm font-medium text-white transition hover:bg-indigo-400"
+            className="btn-primary shrink-0 px-3"
           >
             Add
           </button>
@@ -118,7 +118,7 @@ export default function CategoryManagerModal({ open, onClose, categories, onAdd,
                     onChange={(e) => setEditingName(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && saveEdit(category)}
                     onBlur={() => saveEdit(category)}
-                    className="min-w-0 flex-1 rounded-md border border-neutral-200 bg-white px-2 py-1 text-sm text-neutral-900 outline-none focus:border-indigo-500 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100"
+                    className="input min-w-0 flex-1 rounded-md px-2 py-1 focus:ring-2"
                   />
                 ) : (
                   <span className="min-w-0 flex-1 truncate text-sm text-neutral-900 dark:text-neutral-100">
@@ -154,7 +154,7 @@ export default function CategoryManagerModal({ open, onClose, categories, onAdd,
         <button
           type="button"
           onClick={onClose}
-          className="mt-5 w-full rounded-full border border-neutral-200 px-6 py-2.5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
+          className="btn-secondary mt-5 w-full"
         >
           Done
         </button>

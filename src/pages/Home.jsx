@@ -110,13 +110,13 @@ export default function Home() {
           {loading && <p className="py-12 text-center text-sm text-neutral-500">Loading...</p>}
 
           {!loading && error && (
-            <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600 dark:border-red-900/50 dark:bg-red-900/10 dark:text-red-400">
+            <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600 dark:border-red-900/50 dark:bg-red-900/10 dark:text-red-400">
               Failed to load notes: {error}
             </p>
           )}
 
           {!loading && !error && visibleNotes.length === 0 && (
-            <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-neutral-200 px-6 py-16 text-center dark:border-neutral-800">
+            <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-neutral-200 px-6 py-16 text-center dark:border-neutral-800">
               <p className="text-sm text-neutral-500">
                 {showArchived
                   ? categoryFilter === 'all'

@@ -76,7 +76,7 @@ export default function Navbar({ onManageCategories }) {
           </button>
 
           {menuOpen && (
-            <div className="absolute right-0 z-10 mt-2 w-56 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-lg dark:border-neutral-800 dark:bg-neutral-900">
+            <div className="absolute right-0 z-10 mt-2 w-56 overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-lg dark:border-neutral-800 dark:bg-neutral-900">
               <p className="truncate border-b border-neutral-200 px-4 py-3 text-xs text-neutral-500 dark:border-neutral-800">
                 {user?.email}
               </p>
