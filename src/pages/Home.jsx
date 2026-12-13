@@ -6,6 +6,8 @@ import CategoryFilter from '../components/CategoryFilter'
 import NoteCard from '../components/NoteCard'
 import NoteModal from '../components/NoteModal'
 import CategoryManagerModal from '../components/CategoryManagerModal'
+import SortableList from '../components/SortableList'
+import { toggleChecklistLine } from '../lib/checklist'
 
 export default function Home() {
   const notes = useNoteStore((state) => state.notes)
@@ -16,6 +18,9 @@ export default function Home() {
   const addNote = useNoteStore((state) => state.addNote)
   const updateNote = useNoteStore((state) => state.updateNote)
   const deleteNote = useNoteStore((state) => state.deleteNote)
+  const updateNoteContent = useNoteStore((state) => state.updateNoteContent)
+  const togglePin = useNoteStore((state) => state.togglePin)
+  const moveNote = useNoteStore((state) => state.moveNote)
   const setCategoryFilter = useNoteStore((state) => state.setCategoryFilter)
   const showArchived = useNoteStore((state) => state.showArchived)
   const setShowArchived = useNoteStore((state) => state.setShowArchived)
@@ -39,9 +44,21 @@ export default function Home() {
 
   const visibleNotes = useMemo(() => {
     const byArchive = notes.filter((n) => Boolean(n.archived_at) === showArchived)
-    if (categoryFilter === 'all') return byArchive
-    return byArchive.filter((n) => n.category_id === categoryFilter)
+    const filtered = categoryFilter === 'all' ? byArchive : byArchive.filter((n) => n.category_id === categoryFilter)
+    return [...filtered].sort((a, b) => a.position - b.position)
   }, [notes, categoryFilter, showArchived])
+
+  // Pinned notes get their own section on top (active view only).
+  const sections = useMemo(() => {
+    if (showArchived) return [{ key: 'all', label: null, notes: visibleNotes }]
+    const pinned = visibleNotes.filter((n) => n.pinned_at)
+    const others = visibleNotes.filter((n) => !n.pinned_at)
+    if (pinned.length === 0) return [{ key: 'others', label: null, notes: others }]
+    return [
+      { key: 'pinned', label: 'Pinned', notes: pinned },
+      { key: 'others', label: others.length ? 'Others' : null, notes: others },
+    ]
+  }, [visibleNotes, showArchived])
 
   function openAddModal() {
     setEditingNote(null)
@@ -64,6 +81,39 @@ export default function Home() {
   async function handleDelete(note) {
     if (!window.confirm('Delete this note?')) return
     await deleteNote(note.id)
+  }
+
+  async function handleToggleCheck(note, lineIndex) {
+    try {
+      await updateNoteContent(note.id, toggleChecklistLine(note.content, lineIndex))
+    } catch (err) {
+      window.alert(err.message ?? 'Failed to update checklist.')
+    }
+  }
+
+  // Drop a note between its new neighbours: its position becomes the midpoint.
+  async function handleMove(sectionNotes, note, toIndex) {
+    const rest = sectionNotes.filter((n) => n.id !== note.id)
+    const before = rest[toIndex - 1]
+    const after = rest[toIndex]
+    let position
+    if (before && after) position = (before.position + after.position) / 2
+    else if (before) position = before.position + 1
+    else if (after) position = after.position - 1
+    else return
+    try {
+      await moveNote(note.id, position)
+    } catch (err) {
+      window.alert(err.message ?? 'Failed to reorder.')
+    }
+  }
+
+  async function handleTogglePin(note) {
+    try {
+      await togglePin(note.id)
+    } catch (err) {
+      window.alert(err.message ?? 'Failed to pin note.')
+    }
   }
 
   async function handleToggleArchive(note) {
@@ -132,15 +182,35 @@ export default function Home() {
 
           {!loading &&
             !error &&
-            visibleNotes.map((note) => (
-              <NoteCard
-                key={note.id}
-                note={note}
-                onEdit={() => openEditModal(note)}
-                onToggleArchive={() => handleToggleArchive(note)}
-                onDelete={() => handleDelete(note)}
-              />
-            ))}
+            sections.map(
+              (section) =>
+                section.notes.length > 0 && (
+                  <section key={section.key}>
+                    {section.label && (
+                      <h2 className="mb-2 mt-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+                        {section.label}
+                      </h2>
+                    )}
+                    <SortableList
+                      className="space-y-3"
+                      items={section.notes}
+                      onMove={(note, toIndex) => handleMove(section.notes, note, toIndex)}
+                      renderItem={(note, { handleProps, dragging }) => (
+                        <NoteCard
+                          note={note}
+                          dragging={dragging}
+                          handleProps={section.notes.length > 1 ? handleProps : undefined}
+                          onEdit={() => openEditModal(note)}
+                          onToggleArchive={() => handleToggleArchive(note)}
+                          onDelete={() => handleDelete(note)}
+                          onToggleCheck={(lineIndex) => handleToggleCheck(note, lineIndex)}
+                          onTogglePin={() => handleTogglePin(note)}
+                        />
+                      )}
+                    />
+                  </section>
+                ),
+            )}
         </div>
       </div>
 

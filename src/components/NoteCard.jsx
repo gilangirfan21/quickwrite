@@ -1,22 +1,116 @@
 import CategoryBadge from './CategoryBadge'
 import { formatDate } from '../lib/formatDate'
+import { checklistProgress, parseContent } from '../lib/checklist'
 
-export default function NoteCard({ note, onEdit, onToggleArchive, onDelete }) {
+export default function NoteCard({
+  note,
+  onEdit,
+  onToggleArchive,
+  onDelete,
+  onToggleCheck,
+  onTogglePin,
+  handleProps,
+  dragging = false,
+}) {
   const archived = Boolean(note.archived_at)
+  const pinned = Boolean(note.pinned_at)
+  const lines = parseContent(note.content)
+  const progress = checklistProgress(note.content)
 
   return (
-    <article className="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+    <article
+      className={`rounded-lg border bg-white p-4 transition-shadow dark:bg-neutral-900 ${
+        dragging
+          ? 'border-indigo-300 shadow-xl ring-1 ring-indigo-500/20 dark:border-indigo-500/50'
+          : 'border-neutral-200 dark:border-neutral-800'
+      }`}
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
+            {handleProps && (
+              <button
+                type="button"
+                {...handleProps}
+                className="-ml-1.5 shrink-0 rounded p-0.5 text-neutral-300 transition hover:bg-neutral-100 hover:text-neutral-600 dark:text-neutral-600 dark:hover:bg-neutral-800 dark:hover:text-neutral-300"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <circle cx="9" cy="6" r="1.6" />
+                  <circle cx="15" cy="6" r="1.6" />
+                  <circle cx="9" cy="12" r="1.6" />
+                  <circle cx="15" cy="12" r="1.6" />
+                  <circle cx="9" cy="18" r="1.6" />
+                  <circle cx="15" cy="18" r="1.6" />
+                </svg>
+              </button>
+            )}
             <CategoryBadge category={note.category} />
             {note.title && <h3 className="truncate font-medium text-neutral-900 dark:text-white">{note.title}</h3>}
           </div>
-          <p className="mt-2 whitespace-pre-wrap text-sm text-neutral-700 dark:text-neutral-300">{note.content}</p>
-          <p className="mt-2 text-xs text-neutral-400">{formatDate(note.created_at)}</p>
+          <div className="mt-2 text-sm text-neutral-700 dark:text-neutral-300">
+            {lines.map((line, i) =>
+              line.type === 'check' ? (
+                <label key={i} className="group flex cursor-pointer items-start gap-2 py-0.5">
+                  <input
+                    type="checkbox"
+                    checked={line.checked}
+                    onChange={() => onToggleCheck?.(i)}
+                    className="peer sr-only"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={`mt-[3px] flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border transition peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500/40 ${
+                      line.checked
+                        ? 'border-indigo-500 bg-indigo-500 text-white'
+                        : 'border-neutral-300 group-hover:border-indigo-400 dark:border-neutral-600'
+                    }`}
+                  >
+                    {line.checked && (
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M5 12.5 10 17 19 7" />
+                      </svg>
+                    )}
+                  </span>
+                  <span
+                    className={`min-w-0 break-words transition ${
+                      line.checked ? 'text-neutral-400 line-through dark:text-neutral-500' : ''
+                    }`}
+                  >
+                    {line.text || '\u00a0'}
+                  </span>
+                </label>
+              ) : (
+                <p key={i} className="whitespace-pre-wrap break-words">
+                  {line.text || '\u00a0'}
+                </p>
+              ),
+            )}
+          </div>
+          <div className="mt-2 flex items-center gap-2 text-xs text-neutral-400">
+            <span>{formatDate(note.created_at)}</span>
+            {progress.total > 0 && (
+              <span className={progress.done === progress.total ? 'text-emerald-500' : ''}>
+                · {progress.done}/{progress.total} done
+              </span>
+            )}
+          </div>
         </div>
 
         <div className="flex shrink-0 items-center gap-3">
+          {!archived && onTogglePin && (
+            <button
+              type="button"
+              onClick={onTogglePin}
+              aria-label={pinned ? 'Unpin' : 'Pin'}
+              title={pinned ? 'Unpin' : 'Pin'}
+              className={`transition ${pinned ? 'text-indigo-500 hover:text-indigo-400' : 'text-neutral-400 hover:text-indigo-500'}`}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill={pinned ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 17v5" />
+                <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
+              </svg>
+            </button>
+          )}
           <button
             type="button"
             onClick={onEdit}

@@ -15,7 +15,7 @@ export const useNoteStore = create((set, get) => ({
     const { data, error } = await supabase
       .from('quickwrite_notes')
       .select(NOTE_SELECT)
-      .order('created_at', { ascending: false })
+      .order('position', { ascending: true })
 
     if (error) {
       set({ error: error.message, loading: false })
@@ -53,6 +53,11 @@ export const useNoteStore = create((set, get) => ({
     return data
   },
 
+  // Used by checklist toggles.
+  updateNoteContent(id, content) {
+    return get().patchOptimistic(id, { content })
+  },
+
   async deleteNote(id) {
     const { error } = await supabase.from('quickwrite_notes').delete().eq('id', id)
     if (error) throw error
@@ -60,7 +65,31 @@ export const useNoteStore = create((set, get) => ({
   },
 
   archiveNote(id) {
-    return get().updateNote(id, { archived_at: new Date().toISOString() })
+    // Archived notes leave the pinned section.
+    return get().updateNote(id, { archived_at: new Date().toISOString(), pinned_at: null })
+  },
+
+  togglePin(id) {
+    const note = get().notes.find((n) => n.id === id)
+    if (!note) return
+    return get().patchOptimistic(id, { pinned_at: note.pinned_at ? null : new Date().toISOString() })
+  },
+
+  moveNote(id, position) {
+    return get().patchOptimistic(id, { position })
+  },
+
+  // Apply a change to the UI right away, save it, and roll back if the save fails.
+  async patchOptimistic(id, patch) {
+    const previous = get().notes.find((n) => n.id === id)
+    if (!previous) return
+    set((state) => ({ notes: state.notes.map((n) => (n.id === id ? { ...n, ...patch } : n)) }))
+    try {
+      return await get().updateNote(id, patch)
+    } catch (err) {
+      set((state) => ({ notes: state.notes.map((n) => (n.id === id ? previous : n)) }))
+      throw err
+    }
   },
 
   unarchiveNote(id) {

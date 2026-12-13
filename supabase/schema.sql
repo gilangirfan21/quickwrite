@@ -27,6 +27,16 @@ create table if not exists quickwrite_notes (
 -- Separate `alter` so it also applies to tables created before this column existed.
 alter table quickwrite_notes add column if not exists archived_at timestamptz;
 
+-- Pin: null = not pinned, timestamp = pinned at that moment. Pinned notes show first.
+alter table quickwrite_notes add column if not exists pinned_at timestamptz;
+
+-- Manual order: lower position shows first. New notes get -epoch(now), so they land
+-- on top; moving a card sets its position between its new neighbours.
+alter table quickwrite_notes add column if not exists position double precision;
+update quickwrite_notes set position = -extract(epoch from created_at) where position is null;
+alter table quickwrite_notes alter column position set default (-extract(epoch from now()))::double precision;
+alter table quickwrite_notes alter column position set not null;
+
 create index if not exists quickwrite_notes_user_id_idx on quickwrite_notes (user_id);
 create index if not exists quickwrite_notes_user_id_category_idx on quickwrite_notes (user_id, category_id);
 

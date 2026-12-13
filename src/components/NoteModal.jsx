@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { FALLBACK_COLOR } from '../lib/categories'
+import { CHECKLIST_PREFIX, isChecklistLine } from '../lib/checklist'
+
+const PREFIX_RE = /^(\s*)[-*] \[( |x|X)\] ?/
 
 const EMPTY_FORM = {
   title: '',
@@ -12,6 +15,7 @@ export default function NoteModal({ open, onClose, onSubmit, initialData, catego
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState(null)
   const formRef = useRef(null)
+  const textareaRef = useRef(null)
 
   useEffect(() => {
     if (!open) return
@@ -73,6 +77,65 @@ export default function NoteModal({ open, onClose, onSubmit, initialData, catego
     }
   }
 
+  // Put the caret somewhere after React re-renders the controlled textarea.
+  function setCaret(start, end = start) {
+    requestAnimationFrame(() => {
+      const el = textareaRef.current
+      if (!el) return
+      el.focus()
+      el.setSelectionRange(start, end)
+    })
+  }
+
+  // Turns the selected lines into checklist items, or back to plain text if they all already are.
+  function toggleChecklist() {
+    const el = textareaRef.current
+    const content = form.content
+    const selStart = el ? el.selectionStart : content.length
+    const selEnd = el ? el.selectionEnd : content.length
+
+    const blockStart = content.lastIndexOf('\n', selStart - 1) + 1
+    let blockEnd = content.indexOf('\n', selEnd)
+    if (blockEnd === -1) blockEnd = content.length
+
+    const lines = content.slice(blockStart, blockEnd).split('\n')
+    const allChecklist = lines.every((l) => isChecklistLine(l))
+    const nextLines = allChecklist
+      ? lines.map((l) => l.replace(PREFIX_RE, '$1'))
+      : lines.map((l) => (isChecklistLine(l) ? l : CHECKLIST_PREFIX + l))
+    const block = nextLines.join('\n')
+
+    update('content', content.slice(0, blockStart) + block + content.slice(blockEnd))
+    if (error) setError(null)
+    setCaret(blockStart + block.length)
+  }
+
+  // Enter on a checklist line starts a new item; Enter on an empty item ends the list.
+  function handleTextareaKeyDown(e) {
+    if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.metaKey || e.nativeEvent.isComposing) return
+    const el = e.currentTarget
+    if (el.selectionStart !== el.selectionEnd) return
+
+    const content = form.content
+    const pos = el.selectionStart
+    const lineStart = content.lastIndexOf('\n', pos - 1) + 1
+    let lineEnd = content.indexOf('\n', pos)
+    if (lineEnd === -1) lineEnd = content.length
+    const line = content.slice(lineStart, lineEnd)
+    const match = line.match(PREFIX_RE)
+    if (!match) return
+
+    e.preventDefault()
+    if (line.slice(match[0].length).trim() === '') {
+      update('content', content.slice(0, lineStart) + match[1] + content.slice(lineEnd))
+      setCaret(lineStart + match[1].length)
+      return
+    }
+    const insert = '\n' + match[1] + CHECKLIST_PREFIX
+    update('content', content.slice(0, pos) + insert + content.slice(pos))
+    setCaret(pos + insert.length)
+  }
+
   const wordCount = form.content.trim() ? form.content.trim().split(/\s+/).length : 0
 
   return (
@@ -116,6 +179,8 @@ export default function NoteModal({ open, onClose, onSubmit, initialData, catego
             className="w-full bg-transparent py-2 text-xl font-semibold tracking-tight text-neutral-900 outline-none placeholder:text-neutral-300 dark:text-white dark:placeholder:text-neutral-600"
           />
           <textarea
+            ref={textareaRef}
+            onKeyDown={handleTextareaKeyDown}
             autoFocus={!!initialData}
             placeholder="Start writing..."
             value={form.content}
@@ -159,6 +224,19 @@ export default function NoteModal({ open, onClose, onSubmit, initialData, catego
 
         {/* Footer */}
         <div className="flex items-center gap-3 border-t border-neutral-100 bg-neutral-50/70 px-5 py-3 dark:border-neutral-800 dark:bg-neutral-950/40">
+          <button
+            type="button"
+            onClick={toggleChecklist}
+            title="Checklist"
+            aria-label="Toggle checklist"
+            className="-ml-1.5 inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-neutral-500 transition hover:bg-neutral-200/60 hover:text-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3" />
+              <path d="m8 12 3 3 5-6" />
+            </svg>
+            <span className="hidden sm:inline">Checklist</span>
+          </button>
           <div className="min-w-0 flex-1 text-xs">
             {error ? (
               <span className="text-red-500 dark:text-red-400">{error}</span>
